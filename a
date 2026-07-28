@@ -1,4 +1,4 @@
--- NICKY FLY V20 (Hitbox แสดงชัด + ปุ่ม MAX)
+-- NICKY FLY V32 (แก้ดูอาชีพให้แม่นยำขึ้น)
 local p=game:GetService("Players").LocalPlayer
 local g=p:WaitForChild("PlayerGui")
 local s=Instance.new("ScreenGui")
@@ -6,45 +6,47 @@ s.Name="NickyFly"
 s.Parent=g
 s.ResetOnSpawn=false
 
--- ตัวแปรระบบล็อค
+-- ระบบล็อค
 local lockAttempts=0
 local lockCooldown=false
 local cooldownTime=0
 
--- เก็บค่าเดิมของวัตถุ
-local originalProperties = {}
-
--- ฟังก์ชันบันทึกค่าสีเดิม
-local function saveOriginalProperties(obj)
-    if not originalProperties[obj] then
-        originalProperties[obj] = {
-            Color = obj.Color,
-            Transparency = obj.Transparency,
-            LocalTransparencyModifier = obj.LocalTransparencyModifier,
-            Material = obj.Material
-        }
-    end
+-- ฟังก์ชัน UI
+local function createButton(parent, text, pos, color, callback)
+    local btn=Instance.new("TextButton")
+    btn.Size=UDim2.new(0.75,0,0,25)
+    btn.Position=UDim2.new(0.125,0,pos,0)
+    btn.BackgroundColor3=color
+    btn.BackgroundTransparency=0
+    btn.Text=text
+    btn.TextColor3=Color3.fromRGB(255,255,255)
+    btn.TextSize=11
+    btn.Font=Enum.Font.GothamBold
+    btn.Parent=parent
+    Instance.new("UICorner").Parent=btn
+    btn.MouseButton1Click:Connect(callback)
+    return btn
 end
 
--- ฟังก์ชันรีเซ็ตค่าเดิม
-local function resetProperties(obj)
-    if originalProperties[obj] then
-        obj.Color = originalProperties[obj].Color
-        obj.Transparency = originalProperties[obj].Transparency
-        obj.LocalTransparencyModifier = originalProperties[obj].LocalTransparencyModifier
-        obj.Material = originalProperties[obj].Material
-    else
-        obj.Color = Color3.fromRGB(255,255,255)
-        obj.Transparency = 0
-        obj.LocalTransparencyModifier = 0
-        obj.Material = Enum.Material.Plastic
-    end
+local function createStatus(parent, text, pos)
+    local lbl=Instance.new("TextLabel")
+    lbl.Size=UDim2.new(0.08,0,0,14)
+    lbl.Position=UDim2.new(pos,0,0.83,0)
+    lbl.BackgroundColor3=Color3.fromRGB(8,15,40)
+    lbl.BackgroundTransparency=0
+    lbl.Text=text
+    lbl.TextColor3=Color3.fromRGB(200,200,200)
+    lbl.TextSize=7
+    lbl.Font=Enum.Font.GothamBold
+    lbl.Parent=parent
+    Instance.new("UICorner").Parent=lbl
+    return lbl
 end
 
 -- หน้าต่างล็อค
 local lock=Instance.new("Frame")
-lock.Size=UDim2.new(0,400,0,250)
-lock.Position=UDim2.new(0.5,-200,0.5,-125)
+lock.Size=UDim2.new(0,380,0,220)
+lock.Position=UDim2.new(0.5,-190,0.5,-110)
 lock.BackgroundColor3=Color3.fromRGB(6,10,25)
 lock.BackgroundTransparency=0
 lock.BorderSizePixel=0
@@ -65,13 +67,13 @@ lgc.CornerRadius=UDim.new(0,30)
 lgc.Parent=lglow
 
 local lt=Instance.new("TextLabel")
-lt.Size=UDim2.new(1,0,0,65)
+lt.Size=UDim2.new(1,0,0,60)
 lt.Position=UDim2.new(0,0,0,0)
 lt.BackgroundColor3=Color3.fromRGB(10,25,60)
 lt.BackgroundTransparency=0
 lt.Text="⚡ NICKY FLY"
 lt.TextColor3=Color3.fromRGB(0,200,255)
-lt.TextSize=30
+lt.TextSize=28
 lt.Font=Enum.Font.GothamBold
 lt.TextXAlignment=Enum.TextXAlignment.Center
 lt.Parent=lock
@@ -80,26 +82,26 @@ ltc.CornerRadius=UDim.new(0,25)
 ltc.Parent=lt
 
 local lsub=Instance.new("TextLabel")
-lsub.Size=UDim2.new(1,0,0,20)
-lsub.Position=UDim2.new(0,0,0,47)
+lsub.Size=UDim2.new(1,0,0,18)
+lsub.Position=UDim2.new(0,0,0,43)
 lsub.BackgroundTransparency=1
 lsub.Text="✦ ระบบความปลอดภัย ✦"
 lsub.TextColor3=Color3.fromRGB(0,150,255)
-lsub.TextSize=12
+lsub.TextSize=11
 lsub.Font=Enum.Font.Gotham
 lsub.TextXAlignment=Enum.TextXAlignment.Center
 lsub.Parent=lock
 
 local pinBox=Instance.new("TextBox")
-pinBox.Size=UDim2.new(0.5,0,0,48)
-pinBox.Position=UDim2.new(0.25,0,0.3,0)
+pinBox.Size=UDim2.new(0.5,0,0,45)
+pinBox.Position=UDim2.new(0.25,0,0.28,0)
 pinBox.BackgroundColor3=Color3.fromRGB(8,15,40)
 pinBox.BackgroundTransparency=0
 pinBox.BorderSizePixel=2
 pinBox.BorderColor3=Color3.fromRGB(0,150,255)
 pinBox.Text=""
 pinBox.TextColor3=Color3.fromRGB(255,255,255)
-pinBox.TextSize=22
+pinBox.TextSize=20
 pinBox.Font=Enum.Font.GothamBold
 pinBox.PlaceholderText="🔑 กรอกรหัสผ่าน"
 pinBox.PlaceholderColor3=Color3.fromRGB(80,130,200)
@@ -109,13 +111,13 @@ pbc.CornerRadius=UDim.new(0,12)
 pbc.Parent=pinBox
 
 local unlockBtn=Instance.new("TextButton")
-unlockBtn.Size=UDim2.new(0.35,0,0,48)
-unlockBtn.Position=UDim2.new(0.325,0,0.6,0)
+unlockBtn.Size=UDim2.new(0.35,0,0,45)
+unlockBtn.Position=UDim2.new(0.325,0,0.55,0)
 unlockBtn.BackgroundColor3=Color3.fromRGB(0,120,255)
 unlockBtn.BackgroundTransparency=0
 unlockBtn.Text="🔓 ปลดล็อค"
 unlockBtn.TextColor3=Color3.fromRGB(255,255,255)
-unlockBtn.TextSize=18
+unlockBtn.TextSize=17
 unlockBtn.Font=Enum.Font.GothamBold
 unlockBtn.Parent=lock
 local ubc=Instance.new("UICorner")
@@ -123,19 +125,19 @@ ubc.CornerRadius=UDim.new(0,12)
 ubc.Parent=unlockBtn
 
 local lockStatus=Instance.new("TextLabel")
-lockStatus.Size=UDim2.new(0.9,0,0,30)
-lockStatus.Position=UDim2.new(0.05,0,0.85,0)
+lockStatus.Size=UDim2.new(0.9,0,0,25)
+lockStatus.Position=UDim2.new(0.05,0,0.82,0)
 lockStatus.BackgroundTransparency=1
 lockStatus.Text="🔐 กรอกรหัสเพื่อเข้าใช้งาน"
 lockStatus.TextColor3=Color3.fromRGB(0,150,255)
-lockStatus.TextSize=14
+lockStatus.TextSize=13
 lockStatus.Font=Enum.Font.Gotham
 lockStatus.Parent=lock
 
 -- UI หลัก
 local m=Instance.new("Frame")
-m.Size=UDim2.new(0,480,0,850)
-m.Position=UDim2.new(0.5,-240,0.5,-425)
+m.Size=UDim2.new(0,460,0,700)
+m.Position=UDim2.new(0.5,-230,0.5,-350)
 m.BackgroundColor3=Color3.fromRGB(6,10,25)
 m.BackgroundTransparency=0
 m.BorderSizePixel=0
@@ -156,15 +158,14 @@ local gc=Instance.new("UICorner")
 gc.CornerRadius=UDim.new(0,30)
 gc.Parent=glow
 
--- หัวข้อ
 local t=Instance.new("TextLabel")
-t.Size=UDim2.new(1,0,0,70)
+t.Size=UDim2.new(1,0,0,60)
 t.Position=UDim2.new(0,0,0,0)
 t.BackgroundColor3=Color3.fromRGB(10,25,60)
 t.BackgroundTransparency=0
 t.Text="💠 NICKY FLY"
 t.TextColor3=Color3.fromRGB(0,200,255)
-t.TextSize=32
+t.TextSize=28
 t.Font=Enum.Font.GothamBold
 t.TextXAlignment=Enum.TextXAlignment.Center
 t.Parent=m
@@ -173,40 +174,38 @@ tc.CornerRadius=UDim.new(0,25)
 tc.Parent=t
 
 local nick=Instance.new("TextLabel")
-nick.Size=UDim2.new(1,0,0,20)
-nick.Position=UDim2.new(0,0,0,52)
+nick.Size=UDim2.new(1,0,0,18)
+nick.Position=UDim2.new(0,0,0,44)
 nick.BackgroundTransparency=1
 nick.Text="✦ สร้างโดย NICKKY ✦"
 nick.TextColor3=Color3.fromRGB(0,180,255)
-nick.TextSize=12
+nick.TextSize=11
 nick.Font=Enum.Font.Gotham
 nick.TextXAlignment=Enum.TextXAlignment.Center
 nick.Parent=m
 
--- ปุ่มย่อ
 local minBtn=Instance.new("TextButton")
-minBtn.Size=UDim2.new(0,32,0,32)
-minBtn.Position=UDim2.new(1,-90,0,10)
+minBtn.Size=UDim2.new(0,30,0,30)
+minBtn.Position=UDim2.new(1,-85,0,8)
 minBtn.BackgroundColor3=Color3.fromRGB(0,80,200)
 minBtn.BackgroundTransparency=0
 minBtn.Text="−"
 minBtn.TextColor3=Color3.fromRGB(255,255,255)
-minBtn.TextSize=22
+minBtn.TextSize=20
 minBtn.Font=Enum.Font.GothamBold
 minBtn.Parent=m
 local minc=Instance.new("UICorner")
 minc.CornerRadius=UDim.new(0,8)
 minc.Parent=minBtn
 
--- ปุ่มปิด
 local c=Instance.new("TextButton")
-c.Size=UDim2.new(0,35,0,35)
-c.Position=UDim2.new(1,-48,0,8)
+c.Size=UDim2.new(0,32,0,32)
+c.Position=UDim2.new(1,-45,0,7)
 c.BackgroundColor3=Color3.fromRGB(220,50,50)
 c.BackgroundTransparency=0
 c.Text="✕"
 c.TextColor3=Color3.fromRGB(255,255,255)
-c.TextSize=20
+c.TextSize=18
 c.Font=Enum.Font.GothamBold
 c.Parent=m
 local cc=Instance.new("UICorner")
@@ -215,395 +214,56 @@ cc.Parent=c
 c.MouseButton1Click:Connect(function() s:Destroy() end)
 
 local content=Instance.new("Frame")
-content.Size=UDim2.new(1,0,1,-70)
-content.Position=UDim2.new(0,0,0,70)
+content.Size=UDim2.new(1,0,1,-60)
+content.Position=UDim2.new(0,0,0,60)
 content.BackgroundTransparency=1
 content.Parent=m
 
--- ปุ่มเปิดบิน
-local btn=Instance.new("TextButton")
-btn.Size=UDim2.new(0.8,0,0,35)
-btn.Position=UDim2.new(0.1,0,0.02,0)
-btn.BackgroundColor3=Color3.fromRGB(0,120,255)
-btn.BackgroundTransparency=0
-btn.Text="🚀 เปิดการบิน"
-btn.TextColor3=Color3.fromRGB(255,255,255)
-btn.TextSize=15
-btn.Font=Enum.Font.GothamBold
-btn.Parent=content
-local bc=Instance.new("UICorner")
-bc.CornerRadius=UDim.new(0,14)
-bc.Parent=btn
+-- ======== ปุ่มทั้งหมด 11 ปุ่ม ========
+local y=0.02
+local buttons={
+    {text="🚀 เปิดการบิน", color=Color3.fromRGB(0,120,255)},
+    {text="🛡️ God Mode", color=Color3.fromRGB(0,200,255)},
+    {text="🌀 God Fling", color=Color3.fromRGB(255,50,150)},
+    {text="👁️ X-Ray", color=Color3.fromRGB(0,255,100)},
+    {text="👁️ ดูอาชีพ", color=Color3.fromRGB(150,50,255)},
+    {text="🔫 Auto Farm MM2", color=Color3.fromRGB(255,200,0)},
+    {text="🔪 Auto Kill", color=Color3.fromRGB(255,50,50)},
+    {text="🌀 NoClip", color=Color3.fromRGB(255,100,255)},
+    {text="🎯 เลือกเป้าหมาย", color=Color3.fromRGB(100,100,255)},
+    {text="🌀 Spin Launch", color=Color3.fromRGB(255,150,0)},
+    {text="💀 ฆ่าเป้าหมาย", color=Color3.fromRGB(200,0,0)},
+}
+local btnRefs={}
+for i, data in ipairs(buttons) do
+    local btn=createButton(content, data.text, y, data.color, function() end)
+    btnRefs[i]=btn
+    y=y+0.058
+end
 
--- ปุ่ม God
-local godBtn=Instance.new("TextButton")
-godBtn.Size=UDim2.new(0.8,0,0,35)
-godBtn.Position=UDim2.new(0.1,0,0.11,0)
-godBtn.BackgroundColor3=Color3.fromRGB(0,200,255)
-godBtn.BackgroundTransparency=0
-godBtn.Text="🛡️ God Mode"
-godBtn.TextColor3=Color3.fromRGB(255,255,255)
-godBtn.TextSize=15
-godBtn.Font=Enum.Font.GothamBold
-godBtn.Parent=content
-local gbc=Instance.new("UICorner")
-gbc.CornerRadius=UDim.new(0,14)
-gbc.Parent=godBtn
-
--- ปุ่ม God Fling
-local flingBtn=Instance.new("TextButton")
-flingBtn.Size=UDim2.new(0.8,0,0,35)
-flingBtn.Position=UDim2.new(0.1,0,0.2,0)
-flingBtn.BackgroundColor3=Color3.fromRGB(255,50,150)
-flingBtn.BackgroundTransparency=0
-flingBtn.Text="🌀 God Fling"
-flingBtn.TextColor3=Color3.fromRGB(255,255,255)
-flingBtn.TextSize=15
-flingBtn.Font=Enum.Font.GothamBold
-flingBtn.Parent=content
-local fbc=Instance.new("UICorner")
-fbc.CornerRadius=UDim.new(0,14)
-fbc.Parent=flingBtn
-
--- ปุ่ม X-Ray
-local xrayBtn=Instance.new("TextButton")
-xrayBtn.Size=UDim2.new(0.8,0,0,35)
-xrayBtn.Position=UDim2.new(0.1,0,0.29,0)
-xrayBtn.BackgroundColor3=Color3.fromRGB(0,255,100)
-xrayBtn.BackgroundTransparency=0
-xrayBtn.Text="👁️ X-Ray"
-xrayBtn.TextColor3=Color3.fromRGB(0,0,0)
-xrayBtn.TextSize=15
-xrayBtn.Font=Enum.Font.GothamBold
-xrayBtn.Parent=content
-local xbc=Instance.new("UICorner")
-xbc.CornerRadius=UDim.new(0,14)
-xbc.Parent=xrayBtn
-
--- ปุ่ม Show Hitbox
+-- Show Hitbox แยก
 local showHitboxBtn=Instance.new("TextButton")
-showHitboxBtn.Size=UDim2.new(0.38,0,0,28)
-showHitboxBtn.Position=UDim2.new(0.31,0,0.36,0)
+showHitboxBtn.Size=UDim2.new(0.35,0,0,22)
+showHitboxBtn.Position=UDim2.new(0.325,0,0.64,0)
 showHitboxBtn.BackgroundColor3=Color3.fromRGB(100,100,255)
 showHitboxBtn.BackgroundTransparency=0
 showHitboxBtn.Text="🎯 Show Hitbox"
 showHitboxBtn.TextColor3=Color3.fromRGB(255,255,255)
-showHitboxBtn.TextSize=13
+showHitboxBtn.TextSize=10
 showHitboxBtn.Font=Enum.Font.GothamBold
 showHitboxBtn.Parent=content
-local shc=Instance.new("UICorner")
-shc.CornerRadius=UDim.new(0,12)
-shc.Parent=showHitboxBtn
+Instance.new("UICorner").Parent=showHitboxBtn
 
--- ความเร็วบิน
-local speedFrame=Instance.new("Frame")
-speedFrame.Size=UDim2.new(0.85,0,0,35)
-speedFrame.Position=UDim2.new(0.075,0,0.42,0)
-speedFrame.BackgroundColor3=Color3.fromRGB(8,15,40)
-speedFrame.BackgroundTransparency=0
-speedFrame.BorderSizePixel=2
-speedFrame.BorderColor3=Color3.fromRGB(0,150,255)
-speedFrame.Parent=content
-local sfc=Instance.new("UICorner")
-sfc.CornerRadius=UDim.new(0,12)
-sfc.Parent=speedFrame
+-- สถานะ 11 ช่อง
+local statusPositions={0.02,0.11,0.20,0.29,0.38,0.47,0.56,0.65,0.74,0.83,0.92}
+local statusTexts={"🔴หยุด","🔴God","🌀ปิด","👁️ปิด","👁️ปิด","🔫ปิด","🔪ปิด","🌀ปิด","🌀ปิด","🌀ปิด","🎯ปิด"}
+local statusRefs={}
+for i, txt in ipairs(statusTexts) do
+    local lbl=createStatus(content, txt, statusPositions[i])
+    statusRefs[i]=lbl
+end
 
-local speedLabel=Instance.new("TextLabel")
-speedLabel.Size=UDim2.new(0.35,0,1,0)
-speedLabel.Position=UDim2.new(0.05,0,0,0)
-speedLabel.BackgroundTransparency=1
-speedLabel.Text="⚡ ความเร็วบิน"
-speedLabel.TextColor3=Color3.fromRGB(0,200,255)
-speedLabel.TextSize=11
-speedLabel.Font=Enum.Font.GothamBold
-speedLabel.TextXAlignment=Enum.TextXAlignment.Left
-speedLabel.Parent=speedFrame
-
-local speedNum=Instance.new("TextLabel")
-speedNum.Size=UDim2.new(0.2,0,1,0)
-speedNum.Position=UDim2.new(0.4,0,0,0)
-speedNum.BackgroundTransparency=1
-speedNum.Text="50"
-speedNum.TextColor3=Color3.fromRGB(255,255,255)
-speedNum.TextSize=14
-speedNum.Font=Enum.Font.GothamBold
-speedNum.TextXAlignment=Enum.TextXAlignment.Center
-speedNum.Parent=speedFrame
-
-local minusBtn=Instance.new("TextButton")
-minusBtn.Size=UDim2.new(0.08,0,0.7,0)
-minusBtn.Position=UDim2.new(0.7,0,0.15,0)
-minusBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-minusBtn.BackgroundTransparency=0
-minusBtn.Text="−"
-minusBtn.TextColor3=Color3.fromRGB(255,255,255)
-minusBtn.TextSize=18
-minusBtn.Font=Enum.Font.GothamBold
-minusBtn.Parent=speedFrame
-local minc2=Instance.new("UICorner")
-minc2.CornerRadius=UDim.new(0,8)
-minc2.Parent=minusBtn
-
-local plusBtn=Instance.new("TextButton")
-plusBtn.Size=UDim2.new(0.08,0,0.7,0)
-plusBtn.Position=UDim2.new(0.82,0,0.15,0)
-plusBtn.BackgroundColor3=Color3.fromRGB(50,220,50)
-plusBtn.BackgroundTransparency=0
-plusBtn.Text="+"
-plusBtn.TextColor3=Color3.fromRGB(255,255,255)
-plusBtn.TextSize=18
-plusBtn.Font=Enum.Font.GothamBold
-plusBtn.Parent=speedFrame
-local plc=Instance.new("UICorner")
-plc.CornerRadius=UDim.new(0,8)
-plc.Parent=plusBtn
-
--- ความเร็ว Fling
-local flingSpeedFrame=Instance.new("Frame")
-flingSpeedFrame.Size=UDim2.new(0.85,0,0,35)
-flingSpeedFrame.Position=UDim2.new(0.075,0,0.5,0)
-flingSpeedFrame.BackgroundColor3=Color3.fromRGB(8,15,40)
-flingSpeedFrame.BackgroundTransparency=0
-flingSpeedFrame.BorderSizePixel=2
-flingSpeedFrame.BorderColor3=Color3.fromRGB(255,50,150)
-flingSpeedFrame.Parent=content
-local fsfc=Instance.new("UICorner")
-fsfc.CornerRadius=UDim.new(0,12)
-fsfc.Parent=flingSpeedFrame
-
-local flingSpeedLabel=Instance.new("TextLabel")
-flingSpeedLabel.Size=UDim2.new(0.35,0,1,0)
-flingSpeedLabel.Position=UDim2.new(0.05,0,0,0)
-flingSpeedLabel.BackgroundTransparency=1
-flingSpeedLabel.Text="🌀 ความเร็ว Fling"
-flingSpeedLabel.TextColor3=Color3.fromRGB(255,100,200)
-flingSpeedLabel.TextSize=11
-flingSpeedLabel.Font=Enum.Font.GothamBold
-flingSpeedLabel.TextXAlignment=Enum.TextXAlignment.Left
-flingSpeedLabel.Parent=flingSpeedFrame
-
-local flingSpeedNum=Instance.new("TextLabel")
-flingSpeedNum.Size=UDim2.new(0.2,0,1,0)
-flingSpeedNum.Position=UDim2.new(0.4,0,0,0)
-flingSpeedNum.BackgroundTransparency=1
-flingSpeedNum.Text="5000"
-flingSpeedNum.TextColor3=Color3.fromRGB(255,255,255)
-flingSpeedNum.TextSize=14
-flingSpeedNum.Font=Enum.Font.GothamBold
-flingSpeedNum.TextXAlignment=Enum.TextXAlignment.Center
-flingSpeedNum.Parent=flingSpeedFrame
-
-local flingMinusBtn=Instance.new("TextButton")
-flingMinusBtn.Size=UDim2.new(0.08,0,0.7,0)
-flingMinusBtn.Position=UDim2.new(0.7,0,0.15,0)
-flingMinusBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-flingMinusBtn.BackgroundTransparency=0
-flingMinusBtn.Text="−"
-flingMinusBtn.TextColor3=Color3.fromRGB(255,255,255)
-flingMinusBtn.TextSize=18
-flingMinusBtn.Font=Enum.Font.GothamBold
-flingMinusBtn.Parent=flingSpeedFrame
-local fminc=Instance.new("UICorner")
-fminc.CornerRadius=UDim.new(0,8)
-fminc.Parent=flingMinusBtn
-
-local flingPlusBtn=Instance.new("TextButton")
-flingPlusBtn.Size=UDim2.new(0.08,0,0.7,0)
-flingPlusBtn.Position=UDim2.new(0.82,0,0.15,0)
-flingPlusBtn.BackgroundColor3=Color3.fromRGB(50,220,50)
-flingPlusBtn.BackgroundTransparency=0
-flingPlusBtn.Text="+"
-flingPlusBtn.TextColor3=Color3.fromRGB(255,255,255)
-flingPlusBtn.TextSize=18
-flingPlusBtn.Font=Enum.Font.GothamBold
-flingPlusBtn.Parent=flingSpeedFrame
-local fplc=Instance.new("UICorner")
-fplc.CornerRadius=UDim.new(0,8)
-fplc.Parent=flingPlusBtn
-
--- ปุ่ม MAX (Fling)
-local maxBtn=Instance.new("TextButton")
-maxBtn.Size=UDim2.new(0.15,0,0.7,0)
-maxBtn.Position=UDim2.new(0.92,0,0.15,0)
-maxBtn.BackgroundColor3=Color3.fromRGB(255,200,50)
-maxBtn.BackgroundTransparency=0
-maxBtn.Text="MAX"
-maxBtn.TextColor3=Color3.fromRGB(0,0,0)
-maxBtn.TextSize=12
-maxBtn.Font=Enum.Font.GothamBold
-maxBtn.Parent=flingSpeedFrame
-local maxc=Instance.new("UICorner")
-maxc.CornerRadius=UDim.new(0,8)
-maxc.Parent=maxBtn
-
--- ขยาย Hitbox
-local hitboxFrame=Instance.new("Frame")
-hitboxFrame.Size=UDim2.new(0.85,0,0,35)
-hitboxFrame.Position=UDim2.new(0.075,0,0.58,0)
-hitboxFrame.BackgroundColor3=Color3.fromRGB(8,15,40)
-hitboxFrame.BackgroundTransparency=0
-hitboxFrame.BorderSizePixel=2
-hitboxFrame.BorderColor3=Color3.fromRGB(255,255,50)
-hitboxFrame.Parent=content
-local hfc=Instance.new("UICorner")
-hfc.CornerRadius=UDim.new(0,12)
-hfc.Parent=hitboxFrame
-
-local hitboxLabel=Instance.new("TextLabel")
-hitboxLabel.Size=UDim2.new(0.35,0,1,0)
-hitboxLabel.Position=UDim2.new(0.05,0,0,0)
-hitboxLabel.BackgroundTransparency=1
-hitboxLabel.Text="🎯 ขยาย Hitbox"
-hitboxLabel.TextColor3=Color3.fromRGB(255,255,50)
-hitboxLabel.TextSize=11
-hitboxLabel.Font=Enum.Font.GothamBold
-hitboxLabel.TextXAlignment=Enum.TextXAlignment.Left
-hitboxLabel.Parent=hitboxFrame
-
-local hitboxNum=Instance.new("TextLabel")
-hitboxNum.Size=UDim2.new(0.2,0,1,0)
-hitboxNum.Position=UDim2.new(0.4,0,0,0)
-hitboxNum.BackgroundTransparency=1
-hitboxNum.Text="10"
-hitboxNum.TextColor3=Color3.fromRGB(255,255,255)
-hitboxNum.TextSize=14
-hitboxNum.Font=Enum.Font.GothamBold
-hitboxNum.TextXAlignment=Enum.TextXAlignment.Center
-hitboxNum.Parent=hitboxFrame
-
-local hitboxMinusBtn=Instance.new("TextButton")
-hitboxMinusBtn.Size=UDim2.new(0.08,0,0.7,0)
-hitboxMinusBtn.Position=UDim2.new(0.7,0,0.15,0)
-hitboxMinusBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-hitboxMinusBtn.BackgroundTransparency=0
-hitboxMinusBtn.Text="−"
-hitboxMinusBtn.TextColor3=Color3.fromRGB(255,255,255)
-hitboxMinusBtn.TextSize=18
-hitboxMinusBtn.Font=Enum.Font.GothamBold
-hitboxMinusBtn.Parent=hitboxFrame
-local hminc=Instance.new("UICorner")
-hminc.CornerRadius=UDim.new(0,8)
-hminc.Parent=hitboxMinusBtn
-
-local hitboxPlusBtn=Instance.new("TextButton")
-hitboxPlusBtn.Size=UDim2.new(0.08,0,0.7,0)
-hitboxPlusBtn.Position=UDim2.new(0.82,0,0.15,0)
-hitboxPlusBtn.BackgroundColor3=Color3.fromRGB(50,220,50)
-hitboxPlusBtn.BackgroundTransparency=0
-hitboxPlusBtn.Text="+"
-hitboxPlusBtn.TextColor3=Color3.fromRGB(255,255,255)
-hitboxPlusBtn.TextSize=18
-hitboxPlusBtn.Font=Enum.Font.GothamBold
-hitboxPlusBtn.Parent=hitboxFrame
-local hplc=Instance.new("UICorner")
-hplc.CornerRadius=UDim.new(0,8)
-hplc.Parent=hitboxPlusBtn
-
--- ปุ่ม MAX Hitbox
-local hitboxMaxBtn=Instance.new("TextButton")
-hitboxMaxBtn.Size=UDim2.new(0.15,0,0.7,0)
-hitboxMaxBtn.Position=UDim2.new(0.92,0,0.15,0)
-hitboxMaxBtn.BackgroundColor3=Color3.fromRGB(255,200,50)
-hitboxMaxBtn.BackgroundTransparency=0
-hitboxMaxBtn.Text="MAX"
-hitboxMaxBtn.TextColor3=Color3.fromRGB(0,0,0)
-hitboxMaxBtn.TextSize=12
-hitboxMaxBtn.Font=Enum.Font.GothamBold
-hitboxMaxBtn.Parent=hitboxFrame
-local hmaxc=Instance.new("UICorner")
-hmaxc.CornerRadius=UDim.new(0,8)
-hmaxc.Parent=hitboxMaxBtn
-
--- สถานะ
-local st=Instance.new("TextLabel")
-st.Size=UDim2.new(0.15,0,0,22)
-st.Position=UDim2.new(0.03,0,0.67,0)
-st.BackgroundColor3=Color3.fromRGB(8,15,40)
-st.BackgroundTransparency=0
-st.Text="🔴หยุด"
-st.TextColor3=Color3.fromRGB(200,200,200)
-st.TextSize=10
-st.Font=Enum.Font.GothamBold
-st.Parent=content
-local stc=Instance.new("UICorner")
-stc.CornerRadius=UDim.new(0,8)
-stc.Parent=st
-
-local godStatus=Instance.new("TextLabel")
-godStatus.Size=UDim2.new(0.15,0,0,22)
-godStatus.Position=UDim2.new(0.2,0,0.67,0)
-godStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-godStatus.BackgroundTransparency=0
-godStatus.Text="🔴God"
-godStatus.TextColor3=Color3.fromRGB(200,200,200)
-godStatus.TextSize=10
-godStatus.Font=Enum.Font.GothamBold
-godStatus.Parent=content
-local gsc=Instance.new("UICorner")
-gsc.CornerRadius=UDim.new(0,8)
-gsc.Parent=godStatus
-
-local flingStatus=Instance.new("TextLabel")
-flingStatus.Size=UDim2.new(0.15,0,0,22)
-flingStatus.Position=UDim2.new(0.37,0,0.67,0)
-flingStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-flingStatus.BackgroundTransparency=0
-flingStatus.Text="🌀ปิด"
-flingStatus.TextColor3=Color3.fromRGB(200,200,200)
-flingStatus.TextSize=10
-flingStatus.Font=Enum.Font.GothamBold
-flingStatus.Parent=content
-local fsc=Instance.new("UICorner")
-fsc.CornerRadius=UDim.new(0,8)
-fsc.Parent=flingStatus
-
-local xrayStatus=Instance.new("TextLabel")
-xrayStatus.Size=UDim2.new(0.15,0,0,22)
-xrayStatus.Position=UDim2.new(0.54,0,0.67,0)
-xrayStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-xrayStatus.BackgroundTransparency=0
-xrayStatus.Text="👁️ปิด"
-xrayStatus.TextColor3=Color3.fromRGB(200,200,200)
-xrayStatus.TextSize=10
-xrayStatus.Font=Enum.Font.GothamBold
-xrayStatus.Parent=content
-local xsc=Instance.new("UICorner")
-xsc.CornerRadius=UDim.new(0,8)
-xsc.Parent=xrayStatus
-
-local hitboxStatus=Instance.new("TextLabel")
-hitboxStatus.Size=UDim2.new(0.2,0,0,22)
-hitboxStatus.Position=UDim2.new(0.71,0,0.67,0)
-hitboxStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-hitboxStatus.BackgroundTransparency=0
-hitboxStatus.Text="🎯ปิด"
-hitboxStatus.TextColor3=Color3.fromRGB(200,200,200)
-hitboxStatus.TextSize=10
-hitboxStatus.Font=Enum.Font.GothamBold
-hitboxStatus.Parent=content
-local hsc=Instance.new("UICorner")
-hsc.CornerRadius=UDim.new(0,8)
-hsc.Parent=hitboxStatus
-
--- คำแนะนำ
-local info=Instance.new("TextLabel")
-info.Size=UDim2.new(0.9,0,0,40)
-info.Position=UDim2.new(0.05,0,0.74,0)
-info.BackgroundColor3=Color3.fromRGB(8,12,30)
-info.BackgroundTransparency=0
-info.Text="WASD  •  Space↑  •  Shift↓  •  MAX=100000\n🌀 ระยะกระเด็น 1000 หน่วย"
-info.TextColor3=Color3.fromRGB(150,200,255)
-info.TextSize=10
-info.Font=Enum.Font.Gotham
-info.TextXAlignment=Enum.TextXAlignment.Center
-info.TextYAlignment=Enum.TextYAlignment.Center
-info.Parent=content
-local ic=Instance.new("UICorner")
-ic.CornerRadius=UDim.new(0,12)
-ic.Parent=info
-
-p:SetAttribute("ShiftLock",true)
-
+-- ======== ตัวแปรหลัก ========
 local char=p.Character or p.CharacterAdded:Wait()
 local root=char:WaitForChild("HumanoidRootPart")
 local hum=char:WaitForChild("Humanoid")
@@ -611,7 +271,14 @@ local flying=false
 local god=false
 local fling=false
 local xray=false
+local viewRole=false
+local farming=false
+local autoKill=false
+local noclip=false
 local showHitbox=false
+local spinLaunch=false
+local targetPlayer=nil
+
 local speed=50
 local flingSpeed=5000
 local hitboxSize=10
@@ -620,33 +287,149 @@ local keys={}
 local flingThread=nil
 local xrayConn=nil
 local hitboxConn=nil
+local farmThread=nil
+local killThread=nil
+local noclipConn=nil
+local roleConn=nil
+local spinThread=nil
 local hitboxObjects={}
+local originalProperties={}
+local roleBillboards={}
+local targetSelectFrame=nil
 
--- ฟังก์ชันปลดล็อค
+-- ======== ฟังก์ชันบันทึก/รีเซ็ต ========
+local function saveProps(obj)
+    if not originalProperties[obj] then
+        originalProperties[obj]={Color=obj.Color,Transparency=obj.Transparency,LocalTransparencyModifier=obj.LocalTransparencyModifier,Material=obj.Material}
+    end
+end
+local function resetProps(obj)
+    if originalProperties[obj] then
+        obj.Color=originalProperties[obj].Color
+        obj.Transparency=originalProperties[obj].Transparency
+        obj.LocalTransparencyModifier=originalProperties[obj].LocalTransparencyModifier
+        obj.Material=originalProperties[obj].Material
+    else
+        obj.Color=Color3.fromRGB(255,255,255)
+        obj.Transparency=0
+        obj.LocalTransparencyModifier=0
+        obj.Material=Enum.Material.Plastic
+    end
+end
+
+-- ======== ฟังก์ชันตรวจจับอาชีพ (แก้ให้แม่นยำขึ้น) ========
+local function getRole(player)
+    if not player or not player.Character then return "Unknown" end
+    local char=player.Character
+    
+    -- ตรวจสอบ Head
+    local head=char:FindFirstChild("Head")
+    if head then
+        -- 1. ตรวจสอบป้ายชื่อที่ติดกับตัวละคร (BillboardGui)
+        for _, child in pairs(head:GetChildren()) do
+            if child:IsA("BillboardGui") then
+                for _, label in pairs(child:GetChildren()) do
+                    if label:IsA("TextLabel") then
+                        local txt=label.Text:lower()
+                        if txt:find("murderer") or txt:find("murder") then return "Murderer" end
+                        if txt:find("sheriff") then return "Sheriff" end
+                        if txt:find("innocent") then return "Innocent" end
+                    end
+                end
+            end
+        end
+        
+        -- 2. ตรวจสอบ TextLabel ทุกตัวใน Head
+        for _, child in pairs(head:GetDescendants()) do
+            if child:IsA("TextLabel") then
+                local txt=child.Text:lower()
+                if txt:find("murderer") or txt:find("murder") then return "Murderer" end
+                if txt:find("sheriff") then return "Sheriff" end
+                if txt:find("innocent") then return "Innocent" end
+            end
+        end
+        
+        -- 3. ตรวจสอบสีหัว
+        if head.BrickColor==BrickColor.Red() then return "Murderer" end
+        if head.BrickColor==BrickColor.Blue() then return "Sheriff" end
+        if head.BrickColor==BrickColor.Green() then return "Innocent" end
+        
+        -- 4. ตรวจสอบสีของ Head (Color3)
+        local headColor=head.Color
+        if headColor==Color3.fromRGB(255,0,0) then return "Murderer" end
+        if headColor==Color3.fromRGB(0,0,255) then return "Sheriff" end
+        if headColor==Color3.fromRGB(0,255,0) then return "Innocent" end
+    end
+    
+    -- 5. ตรวจสอบชื่อผู้เล่น (บางเซิร์ฟเวอร์ใช้ชื่อบ่งบอกอาชีพ)
+    local name=player.Name:lower()
+    if name:find("murderer") or name:find("murder") then return "Murderer" end
+    if name:find("sheriff") then return "Sheriff" end
+    if name:find("innocent") then return "Innocent" end
+    
+    -- 6. ตรวจสอบสีของตัวละครทั้งตัว
+    for _, part in pairs(char:GetChildren()) do
+        if part:IsA("BasePart") and part.Name~="HumanoidRootPart" then
+            if part.BrickColor==BrickColor.Red() then return "Murderer" end
+            if part.BrickColor==BrickColor.Blue() then return "Sheriff" end
+            if part.BrickColor==BrickColor.Green() then return "Innocent" end
+        end
+    end
+    
+    return "Unknown"
+end
+
+local function hasKnife()
+    if p.Character then
+        for _, child in pairs(p.Character:GetChildren()) do
+            if child:IsA("Tool") and (child.Name:lower():find("knife") or child.Name:lower():find("gun") or child.Name:lower():find("weapon")) then return true end
+        end
+    end
+    if p:FindFirstChild("Backpack") then
+        for _, child in pairs(p.Backpack:GetChildren()) do
+            if child:IsA("Tool") and (child.Name:lower():find("knife") or child.Name:lower():find("gun") or child.Name:lower():find("weapon")) then return true end
+        end
+    end
+    return false
+end
+
+-- ฟังก์ชันฆ่า (วาปไปหา + ทำให้ตาย)
+local function killPlayer(target)
+    if not target or not target.Character then return false end
+    local tRoot=target.Character:FindFirstChild("HumanoidRootPart")
+    if not tRoot then return false end
+    root.CFrame=tRoot.CFrame * CFrame.new(0,0,2)
+    task.wait(0.1)
+    local hum2=target.Character:FindFirstChild("Humanoid")
+    if hum2 then
+        hum2.Health=0
+        hum2:BreakJoints()
+        return true
+    end
+    return false
+end
+
+-- ======== ฟังก์ชันปลดล็อค ========
 local function unlock()
     if lockCooldown then
-        lockStatus.Text="⏳ กรุณารอ "..math.ceil(cooldownTime - tick()).." วินาที"
+        lockStatus.Text="⏳ กรุณารอ "..math.ceil(cooldownTime-tick()).." วินาที"
         lockStatus.TextColor3=Color3.fromRGB(255,200,100)
         return
     end
-    
     if pinBox.Text=="168168" then
-        lock.Visible=false
-        m.Visible=true
+        lock.Visible=false; m.Visible=true
         lockStatus.Text="✅ ปลดล็อคสำเร็จ!"
         lockStatus.TextColor3=Color3.fromRGB(100,255,150)
         lockAttempts=0
     else
         lockAttempts=lockAttempts+1
         if lockAttempts>=3 then
-            lockCooldown=true
-            cooldownTime=tick()+60
+            lockCooldown=true; cooldownTime=tick()+60
             lockStatus.Text="❌ ผิด 3 ครั้ง! ล็อค 1 นาที"
             lockStatus.TextColor3=Color3.fromRGB(255,50,50)
             pinBox.Text=""
             task.wait(60)
-            lockCooldown=false
-            lockAttempts=0
+            lockCooldown=false; lockAttempts=0
             lockStatus.Text="🔐 กรอกรหัสเพื่อเข้าใช้งาน"
             lockStatus.TextColor3=Color3.fromRGB(0,150,255)
         else
@@ -656,152 +439,181 @@ local function unlock()
         end
     end
 end
-
 unlockBtn.MouseButton1Click:Connect(unlock)
-pinBox.FocusLost:Connect(function(enter) if enter then unlock() end end)
+pinBox.FocusLost:Connect(function(e) if e then unlock() end end)
 
--- ปุ่ม MAX Fling
-maxBtn.MouseButton1Click:Connect(function()
-    flingSpeed=100000
-    flingSpeedNum.Text=flingSpeed
-    if fling then
-        stopFling()
-        startFling()
+-- ======== ฟังก์ชันหลัก ========
+local function toggleFly()
+    if flying then
+        flying=false
+        statusRefs[1].Text="🔴หยุด"; statusRefs[1].TextColor3=Color3.fromRGB(200,200,200); statusRefs[1].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[1].Text="🚀 เปิดการบิน"; btnRefs[1].BackgroundColor3=Color3.fromRGB(0,120,255)
+        if bv then bv:Destroy(); bv=nil end
+        if bg then bg:Destroy(); bg=nil end
+        if p.Character and p.Character.Humanoid then p.Character.Humanoid.PlatformStand=false end
+    else
+        flying=true
+        statusRefs[1].Text="🟢บิน"; statusRefs[1].TextColor3=Color3.fromRGB(100,255,100); statusRefs[1].BackgroundColor3=Color3.fromRGB(0,80,200)
+        btnRefs[1].Text="🔴 ปิดบิน"; btnRefs[1].BackgroundColor3=Color3.fromRGB(220,50,50)
+        bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(1e9,1e9,1e9); bv.Velocity=Vector3.new(0,0,0); bv.Parent=root
+        bg=Instance.new("BodyGyro"); bg.MaxTorque=Vector3.new(1e9,1e9,1e9); bg.Parent=root; bg.CFrame=root.CFrame
+        p.Character.Humanoid.PlatformStand=true
     end
-end)
-
--- ปุ่ม MAX Hitbox
-hitboxMaxBtn.MouseButton1Click:Connect(function()
-    hitboxSize=500
-    hitboxNum.Text=hitboxSize
-    if showHitbox then
-        for _, obj in pairs(hitboxObjects) do
-            if obj then
-                if obj:IsA("SelectionBox") then
-                    obj.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                elseif obj:IsA("SelectionSphere") then
-                    obj.Size=hitboxSize
-                end
-            end
-        end
-    end
-end)
-
--- ตรวจจับคำว่า maax
-p.Chatted:Connect(function(msg)
-    if msg:lower()=="maax" then
-        flingSpeed=100000
-        flingSpeedNum.Text=flingSpeed
-        if fling then
-            stopFling()
-            startFling()
-        end
-    end
-end)
-
-local function toggleMin()
-    content.Visible=not content.Visible
-    m.Size=content.Visible and UDim2.new(0,480,0,850) or UDim2.new(0,480,0,80)
-    minBtn.Text=content.Visible and "−" or "+"
 end
-minBtn.MouseButton1Click:Connect(toggleMin)
-
-local function startFly()
-    if flying then return end
-    flying=true
-    st.Text="🟢บิน"
-    st.TextColor3=Color3.fromRGB(100,255,100)
-    st.BackgroundColor3=Color3.fromRGB(0,80,200)
-    btn.Text="🔴 ปิดบิน"
-    btn.BackgroundColor3=Color3.fromRGB(220,50,50)
-    bv=Instance.new("BodyVelocity")
-    bv.MaxForce=Vector3.new(1e9,1e9,1e9)
-    bv.Velocity=Vector3.new(0,0,0)
-    bv.Parent=root
-    bg=Instance.new("BodyGyro")
-    bg.MaxTorque=Vector3.new(1e9,1e9,1e9)
-    bg.Parent=root
-    bg.CFrame=root.CFrame
-    p.Character.Humanoid.PlatformStand=true
-end
-
-local function stopFly()
-    if not flying then return end
-    flying=false
-    st.Text="🔴หยุด"
-    st.TextColor3=Color3.fromRGB(200,200,200)
-    st.BackgroundColor3=Color3.fromRGB(8,15,40)
-    btn.Text="🚀 เปิดบิน"
-    btn.BackgroundColor3=Color3.fromRGB(0,120,255)
-    if bv then bv:Destroy() bv=nil end
-    if bg then bg:Destroy() bg=nil end
-    if p.Character and p.Character.Humanoid then p.Character.Humanoid.PlatformStand=false end
-end
-
-btn.MouseButton1Click:Connect(function() if flying then stopFly() else startFly() end end)
 
 local function toggleGod()
     god=not god
     if god then
-        godStatus.Text="🟢God"
-        godStatus.TextColor3=Color3.fromRGB(100,255,100)
-        godStatus.BackgroundColor3=Color3.fromRGB(0,80,200)
-        godBtn.Text="🛡️ ปิด God"
-        godBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-        hum.MaxHealth=math.huge
-        hum.Health=math.huge
-        p.Character.Humanoid.BreakJointsOnDeath=false
-        game:GetService("RunService").Heartbeat:Connect(function()
-            if p.Character and p.Character.Humanoid then p.Character.Humanoid.Health=math.huge end
-        end)
+        statusRefs[2].Text="🟢God"; statusRefs[2].TextColor3=Color3.fromRGB(100,255,100); statusRefs[2].BackgroundColor3=Color3.fromRGB(0,80,200)
+        btnRefs[2].Text="🛡️ ปิด God"; btnRefs[2].BackgroundColor3=Color3.fromRGB(220,50,50)
+        hum.MaxHealth=math.huge; hum.Health=math.huge; p.Character.Humanoid.BreakJointsOnDeath=false
+        game:GetService("RunService").Heartbeat:Connect(function() if p.Character and p.Character.Humanoid then p.Character.Humanoid.Health=math.huge end end)
     else
-        godStatus.Text="🔴God"
-        godStatus.TextColor3=Color3.fromRGB(200,200,200)
-        godStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-        godBtn.Text="🛡️ God Mode"
-        godBtn.BackgroundColor3=Color3.fromRGB(0,200,255)
-        hum.MaxHealth=100
-        hum.Health=100
-        p.Character.Humanoid.BreakJointsOnDeath=true
+        statusRefs[2].Text="🔴God"; statusRefs[2].TextColor3=Color3.fromRGB(200,200,200); statusRefs[2].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[2].Text="🛡️ God Mode"; btnRefs[2].BackgroundColor3=Color3.fromRGB(0,200,255)
+        hum.MaxHealth=100; hum.Health=100; p.Character.Humanoid.BreakJointsOnDeath=true
     end
 end
-godBtn.MouseButton1Click:Connect(toggleGod)
 
--- X-Ray
+local function toggleFling()
+    if fling then
+        fling=false
+        statusRefs[3].Text="🌀ปิด"; statusRefs[3].TextColor3=Color3.fromRGB(200,200,200); statusRefs[3].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[3].Text="🌀 God Fling"; btnRefs[3].BackgroundColor3=Color3.fromRGB(255,50,150)
+        if flingThread then flingThread:Disconnect(); flingThread=nil end
+        root.CFrame=CFrame.new(root.Position)
+    else
+        fling=true
+        statusRefs[3].Text="🌀เปิด"; statusRefs[3].TextColor3=Color3.fromRGB(255,100,200); statusRefs[3].BackgroundColor3=Color3.fromRGB(150,0,100)
+        btnRefs[3].Text="🌀 ปิด Fling"; btnRefs[3].BackgroundColor3=Color3.fromRGB(220,50,50)
+        local angle=0
+        local rotSpeed=0.5+(flingSpeed/50000)
+        flingThread=game:GetService("RunService").Heartbeat:Connect(function()
+            if not fling or not root then return end
+            angle=angle+rotSpeed
+            root.CFrame=CFrame.new(root.Position)*CFrame.Angles(0,angle,0)
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player~=p then
+                    local otherChar=player.Character
+                    if otherChar and otherChar:FindFirstChild("HumanoidRootPart") then
+                        local otherRoot=otherChar.HumanoidRootPart
+                        local dist=(root.Position-otherRoot.Position).Magnitude
+                        if dist<hitboxSize then
+                            local dir=(otherRoot.Position-root.Position).Unit
+                            otherRoot.Velocity=dir*flingSpeed*3+Vector3.new(0,flingSpeed*2,0)
+                            task.wait(0.01)
+                            if otherRoot then otherRoot.Velocity=dir*flingSpeed*6+Vector3.new(0,flingSpeed*3,0) end
+                            task.wait(0.01)
+                            if otherRoot then otherRoot.Velocity=dir*flingSpeed*10+Vector3.new(0,flingSpeed*5,0) end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end
+
 local function toggleXray()
     xray=not xray
     if xray then
-        xrayStatus.Text="👁️เปิด"
-        xrayStatus.TextColor3=Color3.fromRGB(100,255,100)
-        xrayStatus.BackgroundColor3=Color3.fromRGB(0,100,50)
-        xrayBtn.Text="👁️ ปิด X-Ray"
-        xrayBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-        xrayBtn.TextColor3=Color3.fromRGB(255,255,255)
-        
+        statusRefs[4].Text="👁️เปิด"; statusRefs[4].TextColor3=Color3.fromRGB(100,255,100); statusRefs[4].BackgroundColor3=Color3.fromRGB(0,100,50)
+        btnRefs[4].Text="👁️ ปิด X-Ray"; btnRefs[4].BackgroundColor3=Color3.fromRGB(220,50,50); btnRefs[4].TextColor3=Color3.fromRGB(255,255,255)
         for _, obj in pairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") and not obj:IsA("Terrain") then
-                saveOriginalProperties(obj)
-            end
+            if obj:IsA("BasePart") and not obj:IsA("Terrain") then saveProps(obj) end
         end
-        
         xrayConn=game:GetService("RunService").RenderStepped:Connect(function()
             for _, obj in pairs(workspace:GetDescendants()) do
-                if obj:IsA("BasePart") and not obj:IsA("Terrain") then
-                    if not obj:FindFirstAncestorOfClass("Player") then
-                        obj.LocalTransparencyModifier=0.7
-                        obj.Color=Color3.fromRGB(0,0,0)
-                        obj.Material=Enum.Material.SmoothPlastic
-                    end
+                if obj:IsA("BasePart") and not obj:IsA("Terrain") and not obj:FindFirstAncestorOfClass("Player") then
+                    obj.LocalTransparencyModifier=0.7; obj.Color=Color3.fromRGB(0,0,0); obj.Material=Enum.Material.SmoothPlastic
                 end
             end
             for _, player in pairs(game:GetService("Players"):GetPlayers()) do
-                if player ~= p then
-                    local otherChar=player.Character
-                    if otherChar then
-                        for _, part in pairs(otherChar:GetDescendants()) do
-                            if part:IsA("BasePart") then
-                                part.LocalTransparencyModifier=0.5
-                                part.Transparency=0.3
+                if player~=p and player.Character then
+                    for _, part in pairs(player.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then part.LocalTransparencyModifier=0.5; part.Transparency=0.3 end
+                    end
+                end
+            end
+        end)
+    else
+        statusRefs[4].Text="👁️ปิด"; statusRefs[4].TextColor3=Color3.fromRGB(200,200,200); statusRefs[4].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[4].Text="👁️ X-Ray"; btnRefs[4].BackgroundColor3=Color3.fromRGB(0,255,100); btnRefs[4].TextColor3=Color3.fromRGB(0,0,0)
+        if xrayConn then xrayConn:Disconnect(); xrayConn=nil end
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then resetProps(obj) end
+        end
+    end
+end
+
+-- ======== ดูอาชีพ (แก้ให้แม่นยำขึ้น) ========
+local function toggleRoleView()
+    viewRole=not viewRole
+    if viewRole then
+        statusRefs[5].Text="👁️เปิด"; statusRefs[5].TextColor3=Color3.fromRGB(100,255,100); statusRefs[5].BackgroundColor3=Color3.fromRGB(100,0,150)
+        btnRefs[5].Text="👁️ ปิดอาชีพ"; btnRefs[5].BackgroundColor3=Color3.fromRGB(220,50,50); btnRefs[5].TextColor3=Color3.fromRGB(255,255,255)
+        for _, obj in pairs(roleBillboards) do pcall(function() obj:Destroy() end) end
+        roleBillboards={}
+        local function createRoleLabel(player)
+            if player==p then return end
+            local char=player.Character
+            if not char or not char:FindFirstChild("Head") then return end
+            local head=char.Head
+            local bbg=Instance.new("BillboardGui")
+            bbg.Size=UDim2.new(0,120,0,35)
+            bbg.Adornee=head
+            bbg.StudsOffset=Vector3.new(0,2.5,0)
+            bbg.AlwaysOnTop=true
+            bbg.Parent=head
+            local label=Instance.new("TextLabel")
+            label.Size=UDim2.new(1,0,1,0)
+            label.BackgroundTransparency=1
+            label.Text=""
+            label.TextColor3=Color3.fromRGB(255,255,255)
+            label.TextSize=16
+            label.Font=Enum.Font.GothamBold
+            label.TextStrokeTransparency=0.5
+            label.Parent=bbg
+            table.insert(roleBillboards, bbg)
+            return bbg
+        end
+        for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+            if player~=p then createRoleLabel(player) end
+        end
+        roleConn=game:GetService("RunService").Heartbeat:Connect(function()
+            if not viewRole then return end
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player~=p then
+                    local char=player.Character
+                    if char and char:FindFirstChild("Head") then
+                        local head=char.Head
+                        local bbg=nil
+                        for _, obj in pairs(roleBillboards) do
+                            if obj and obj.Adornee==head then bbg=obj; break end
+                        end
+                        if not bbg then
+                            bbg=createRoleLabel(player)
+                        end
+                        if bbg then
+                            local label=bbg:FindFirstChildWhichIsA("TextLabel")
+                            if label then
+                                local role=getRole(player)
+                                local roleColor=Color3.fromRGB(255,255,255)
+                                local roleText=""
+                                if role=="Murderer" then
+                                    roleText="🔴 ฆาตกร"
+                                    roleColor=Color3.fromRGB(255,50,50)
+                                elseif role=="Sheriff" then
+                                    roleText="🔵 นายอำเภอ"
+                                    roleColor=Color3.fromRGB(50,150,255)
+                                elseif role=="Innocent" then
+                                    roleText="🟢 คนธรรมดา"
+                                    roleColor=Color3.fromRGB(50,255,50)
+                                else
+                                    roleText="❓ ไม่ทราบ"
+                                    roleColor=Color3.fromRGB(200,200,200)
+                                end
+                                label.Text=roleText
+                                label.TextColor3=roleColor
                             end
                         end
                     end
@@ -809,342 +621,448 @@ local function toggleXray()
             end
         end)
     else
-        xrayStatus.Text="👁️ปิด"
-        xrayStatus.TextColor3=Color3.fromRGB(200,200,200)
-        xrayStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-        xrayBtn.Text="👁️ X-Ray"
-        xrayBtn.BackgroundColor3=Color3.fromRGB(0,255,100)
-        xrayBtn.TextColor3=Color3.fromRGB(0,0,0)
-        
-        if xrayConn then
-            xrayConn:Disconnect()
-            xrayConn=nil
-        end
-        for _, obj in pairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") then
-                resetProperties(obj)
+        statusRefs[5].Text="👁️ปิด"; statusRefs[5].TextColor3=Color3.fromRGB(200,200,200); statusRefs[5].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[5].Text="👁️ ดูอาชีพ"; btnRefs[5].BackgroundColor3=Color3.fromRGB(150,50,255); btnRefs[5].TextColor3=Color3.fromRGB(255,255,255)
+        if roleConn then roleConn:Disconnect(); roleConn=nil end
+        for _, obj in pairs(roleBillboards) do pcall(function() obj:Destroy() end) end
+        roleBillboards={}
+    end
+end
+
+local function toggleFarm()
+    farming=not farming
+    if farming then
+        statusRefs[6].Text="🔫เปิด"; statusRefs[6].TextColor3=Color3.fromRGB(100,255,100); statusRefs[6].BackgroundColor3=Color3.fromRGB(0,100,50)
+        btnRefs[6].Text="🔫 ปิด Farm"; btnRefs[6].BackgroundColor3=Color3.fromRGB(220,50,50); btnRefs[6].TextColor3=Color3.fromRGB(255,255,255)
+        farmThread=game:GetService("RunService").Heartbeat:Connect(function()
+            if not farming then return end
+            if not p.Character or not p.Character.HumanoidRootPart then return end
+            local target=nil; local minDist=math.huge
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Tool") or v:IsA("Part") then
+                    local nameLow=v.Name:lower()
+                    if nameLow:find("knife") or nameLow:find("gun") or nameLow:find("coin") or
+                       nameLow:find("present") or nameLow:find("box") or nameLow:find("gift") or
+                       nameLow:find("weapon") or nameLow:find("blade") or nameLow:find("saber") or
+                       nameLow:find("murder") or nameLow:find("mystery") then
+                        local pos = v:IsA("Tool") and v:FindFirstChild("Handle") and v.Handle.Position or v.Position
+                        if pos then
+                            local dist = (root.Position - pos).Magnitude
+                            if dist < minDist and dist < 500 then
+                                minDist = dist; target = v
+                            end
+                        end
+                    end
+                end
             end
-        end
-        for obj, _ in pairs(originalProperties) do
-            if not obj.Parent then
-                originalProperties[obj] = nil
+            if target then
+                local targetPos = target:IsA("Tool") and target:FindFirstChild("Handle") and target.Handle or target
+                if targetPos and targetPos.Position then
+                    root.CFrame = CFrame.new(targetPos.Position + Vector3.new(0,2,0))
+                    task.wait(0.05)
+                    if target:IsA("Tool") then
+                        local handle=target:FindFirstChild("Handle")
+                        if handle then
+                            local cd=handle:FindFirstChildWhichIsA("ClickDetector") or target:FindFirstChildWhichIsA("ClickDetector")
+                            if cd then pcall(function() fireclickdetector(cd) end) end
+                        end
+                    else
+                        local cd=target:FindFirstChildWhichIsA("ClickDetector")
+                        if cd then pcall(function() fireclickdetector(cd) end) end
+                    end
+                end
+            else
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title="🔫 Auto Farm",
+                    Text="gun not found",
+                    Duration=2,
+                })
+            end
+        end)
+    else
+        statusRefs[6].Text="🔫ปิด"; statusRefs[6].TextColor3=Color3.fromRGB(200,200,200); statusRefs[6].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[6].Text="🔫 Auto Farm MM2"; btnRefs[6].BackgroundColor3=Color3.fromRGB(255,200,0); btnRefs[6].TextColor3=Color3.fromRGB(0,0,0)
+        if farmThread then farmThread:Disconnect(); farmThread=nil end
+    end
+end
+
+local function toggleKill()
+    autoKill=not autoKill
+    if autoKill then
+        statusRefs[7].Text="🔪เปิด"; statusRefs[7].TextColor3=Color3.fromRGB(100,255,100); statusRefs[7].BackgroundColor3=Color3.fromRGB(100,0,0)
+        btnRefs[7].Text="🔪 ปิด Kill"; btnRefs[7].BackgroundColor3=Color3.fromRGB(100,200,100); btnRefs[7].TextColor3=Color3.fromRGB(0,0,0)
+        killThread=game:GetService("RunService").Heartbeat:Connect(function()
+            if not autoKill then return end
+            if not p.Character or not p.Character.HumanoidRootPart then return end
+            if not hasKnife() then return end
+            local target=nil; local minDist=math.huge
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player~=p and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    local role=getRole(player)
+                    if role=="Murderer" or role=="Innocent" or role=="Unknown" then
+                        local dist=(root.Position-player.Character.HumanoidRootPart.Position).Magnitude
+                        if dist<minDist and dist<200 then minDist=dist; target=player end
+                    end
+                end
+            end
+            if target then killPlayer(target) end
+        end)
+    else
+        statusRefs[7].Text="🔪ปิด"; statusRefs[7].TextColor3=Color3.fromRGB(200,200,200); statusRefs[7].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[7].Text="🔪 Auto Kill"; btnRefs[7].BackgroundColor3=Color3.fromRGB(255,50,50); btnRefs[7].TextColor3=Color3.fromRGB(255,255,255)
+        if killThread then killThread:Disconnect(); killThread=nil end
+    end
+end
+
+local function toggleNoClip()
+    noclip=not noclip
+    if noclip then
+        statusRefs[8].Text="🌀เปิด"; statusRefs[8].TextColor3=Color3.fromRGB(100,255,100); statusRefs[8].BackgroundColor3=Color3.fromRGB(0,100,50)
+        btnRefs[8].Text="🌀 ปิด NoClip"; btnRefs[8].BackgroundColor3=Color3.fromRGB(220,50,50)
+        noclipConn=game:GetService("RunService").Heartbeat:Connect(function()
+            if not noclip or not p.Character then return end
+            for _, part in pairs(p.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide=false end
+            end
+        end)
+    else
+        statusRefs[8].Text="🌀ปิด"; statusRefs[8].TextColor3=Color3.fromRGB(200,200,200); statusRefs[8].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[8].Text="🌀 NoClip"; btnRefs[8].BackgroundColor3=Color3.fromRGB(255,100,255)
+        if noclipConn then noclipConn:Disconnect(); noclipConn=nil end
+        if p.Character then
+            for _, part in pairs(p.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide=true end
             end
         end
     end
 end
-xrayBtn.MouseButton1Click:Connect(toggleXray)
 
--- Show Hitbox (ใช้ SelectionBox + SelectionSphere แบบชัดเจน)
-local function toggleShowHitbox()
+-- ======== ฟังก์ชันเลือกเป้าหมาย ========
+local function showTargetSelector()
+    if targetSelectFrame and targetSelectFrame.Parent then
+        targetSelectFrame:Destroy(); targetSelectFrame=nil
+        return
+    end
+    targetSelectFrame=Instance.new("Frame")
+    targetSelectFrame.Size=UDim2.new(0,250,0,200)
+    targetSelectFrame.Position=UDim2.new(0.5,-125,0.5,-100)
+    targetSelectFrame.BackgroundColor3=Color3.fromRGB(10,15,30)
+    targetSelectFrame.BackgroundTransparency=0
+    targetSelectFrame.BorderSizePixel=2
+    targetSelectFrame.BorderColor3=Color3.fromRGB(0,150,255)
+    targetSelectFrame.Parent=m
+    Instance.new("UICorner").Parent=targetSelectFrame
+
+    local title=Instance.new("TextLabel")
+    title.Size=UDim2.new(1,0,0,30)
+    title.Position=UDim2.new(0,0,0,0)
+    title.BackgroundColor3=Color3.fromRGB(0,80,200)
+    title.BackgroundTransparency=0
+    title.Text="🎯 เลือกเป้าหมาย"
+    title.TextColor3=Color3.fromRGB(255,255,255)
+    title.TextSize=14
+    title.Font=Enum.Font.GothamBold
+    title.TextXAlignment=Enum.TextXAlignment.Center
+    title.Parent=targetSelectFrame
+    Instance.new("UICorner").Parent=title
+
+    local list=Instance.new("ScrollingFrame")
+    list.Size=UDim2.new(1,0,1,-30)
+    list.Position=UDim2.new(0,0,0,30)
+    list.BackgroundTransparency=1
+    list.CanvasSize=UDim2.new(0,0,0,0)
+    list.ScrollBarThickness=6
+    list.Parent=targetSelectFrame
+
+    local yPos=0
+    for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+        if player~=p then
+            local btn=Instance.new("TextButton")
+            btn.Size=UDim2.new(0.9,0,0,25)
+            btn.Position=UDim2.new(0.05,0,0,yPos)
+            btn.BackgroundColor3=Color3.fromRGB(30,40,70)
+            btn.BackgroundTransparency=0
+            btn.Text=player.Name
+            btn.TextColor3=Color3.fromRGB(255,255,255)
+            btn.TextSize=12
+            btn.Font=Enum.Font.GothamBold
+            btn.Parent=list
+            Instance.new("UICorner").Parent=btn
+            btn.MouseButton1Click:Connect(function()
+                targetPlayer=player
+                btnRefs[9].Text="🎯 "..player.Name
+                if targetSelectFrame then targetSelectFrame:Destroy(); targetSelectFrame=nil end
+                if spinLaunch then
+                    toggleSpinLaunch()
+                    toggleSpinLaunch()
+                end
+            end)
+            yPos=yPos+28
+        end
+    end
+    list.CanvasSize=UDim2.new(0,0,0,yPos)
+end
+
+-- ======== Spin Launch ========
+local function toggleSpinLaunch()
+    spinLaunch=not spinLaunch
+    if spinLaunch then
+        if not targetPlayer then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title="🌀 Spin Launch",
+                Text="กรุณาเลือกเป้าหมายก่อน!",
+                Duration=2,
+            })
+            spinLaunch=false
+            return
+        end
+        statusRefs[9].Text="🌀เปิด"; statusRefs[9].TextColor3=Color3.fromRGB(100,255,100); statusRefs[9].BackgroundColor3=Color3.fromRGB(0,100,50)
+        btnRefs[10].Text="🌀 ปิด Spin"; btnRefs[10].BackgroundColor3=Color3.fromRGB(220,50,50)
+        local angle=0
+        spinThread=game:GetService("RunService").Heartbeat:Connect(function()
+            if not spinLaunch or not root then return end
+            angle=angle+0.8
+            root.CFrame=CFrame.new(root.Position)*CFrame.Angles(0,angle,0)
+            if targetPlayer and targetPlayer.Character then
+                local tRoot=targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if tRoot then
+                    local dir=(tRoot.Position-root.Position).Unit
+                    tRoot.Velocity=dir*200000 + Vector3.new(0,100000,0)
+                end
+            end
+        end)
+    else
+        statusRefs[9].Text="🌀ปิด"; statusRefs[9].TextColor3=Color3.fromRGB(200,200,200); statusRefs[9].BackgroundColor3=Color3.fromRGB(8,15,40)
+        btnRefs[10].Text="🌀 Spin Launch"; btnRefs[10].BackgroundColor3=Color3.fromRGB(255,150,0)
+        if spinThread then spinThread:Disconnect(); spinThread=nil end
+        root.CFrame=CFrame.new(root.Position)
+    end
+end
+
+-- ======== ฟังก์ชัน ฆ่าเป้าหมาย ========
+local function killTarget()
+    if not targetPlayer then
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title="💀 ฆ่าเป้าหมาย",
+            Text="กรุณาเลือกเป้าหมายก่อน!",
+            Duration=2,
+        })
+        return
+    end
+    if killPlayer(targetPlayer) then
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title="💀 ฆ่าเป้าหมาย",
+            Text="ฆ่า "..targetPlayer.Name.." สำเร็จ!",
+            Duration=2,
+        })
+    else
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title="💀 ฆ่าเป้าหมาย",
+            Text="ไม่สามารถฆ่า "..targetPlayer.Name.." ได้",
+            Duration=2,
+        })
+    end
+end
+
+-- ======== Show Hitbox ========
+local function toggleHitbox()
     showHitbox=not showHitbox
     if showHitbox then
-        hitboxStatus.Text="🎯เปิด"
-        hitboxStatus.TextColor3=Color3.fromRGB(100,255,100)
-        hitboxStatus.BackgroundColor3=Color3.fromRGB(0,100,50)
-        showHitboxBtn.Text="🎯 Hide Hitbox"
-        showHitboxBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-        
-        for _, obj in pairs(hitboxObjects) do
-            if obj then pcall(function() obj:Destroy() end) end
-        end
+        statusRefs[11].Text="🎯เปิด"; statusRefs[11].TextColor3=Color3.fromRGB(100,255,100); statusRefs[11].BackgroundColor3=Color3.fromRGB(0,100,50)
+        showHitboxBtn.Text="🎯 Hide Hitbox"; showHitboxBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
+        for _, obj in pairs(hitboxObjects) do if obj then pcall(function() obj:Destroy() end) end end
         hitboxObjects={}
-        
-        -- สร้าง Hitbox สำหรับทุกคน
         for _, player in pairs(game:GetService("Players"):GetPlayers()) do
-            if player ~= p then
+            if player~=p and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
                 local otherChar=player.Character
-                if otherChar and otherChar:FindFirstChild("HumanoidRootPart") then
-                    -- SelectionBox กรอบสี่เหลี่ยมสีแดงสด
-                    local box=Instance.new("SelectionBox")
-                    box.Adornee=otherChar.HumanoidRootPart
-                    box.Color3=Color3.fromRGB(255,0,0)
-                    box.Transparency=0.2
-                    box.LineThickness=0.3
-                    box.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                    box.Parent=otherChar.HumanoidRootPart
-                    table.insert(hitboxObjects, box)
-                    
-                    -- SelectionSphere ทรงกลมโปร่งแสงสีฟ้า
-                    local sphere=Instance.new("SelectionSphere")
-                    sphere.Adornee=otherChar.HumanoidRootPart
-                    sphere.Color3=Color3.fromRGB(0,200,255)
-                    sphere.Transparency=0.4
-                    sphere.Size=hitboxSize
-                    sphere.Parent=otherChar.HumanoidRootPart
-                    table.insert(hitboxObjects, sphere)
-                    
-                    -- Highlight เพิ่มความชัด
-                    local highlight=Instance.new("Highlight")
-                    highlight.Adornee=otherChar
-                    highlight.FillColor=Color3.fromRGB(255,50,50)
-                    highlight.FillTransparency=0.3
-                    highlight.OutlineColor=Color3.fromRGB(255,255,255)
-                    highlight.OutlineTransparency=0.5
-                    highlight.Parent=otherChar
-                    table.insert(hitboxObjects, highlight)
-                end
+                local box=Instance.new("SelectionBox"); box.Adornee=otherChar.HumanoidRootPart; box.Color3=Color3.fromRGB(255,0,0); box.Transparency=0.2; box.LineThickness=0.3; box.Size=Vector3.new(hitboxSize,hitboxSize,hitboxSize); box.Parent=otherChar.HumanoidRootPart; table.insert(hitboxObjects, box)
+                local sphere=Instance.new("SelectionSphere"); sphere.Adornee=otherChar.HumanoidRootPart; sphere.Color3=Color3.fromRGB(0,200,255); sphere.Transparency=0.4; sphere.Size=hitboxSize; sphere.Parent=otherChar.HumanoidRootPart; table.insert(hitboxObjects, sphere)
+                local highlight=Instance.new("Highlight"); highlight.Adornee=otherChar; highlight.FillColor=Color3.fromRGB(255,50,50); highlight.FillTransparency=0.3; highlight.OutlineColor=Color3.fromRGB(255,255,255); highlight.OutlineTransparency=0.5; highlight.Parent=otherChar; table.insert(hitboxObjects, highlight)
             end
         end
-        
-        -- อัปเดต Hitbox ต่อเนื่อง
         hitboxConn=game:GetService("RunService").Heartbeat:Connect(function()
             if not showHitbox then return end
-            
-            -- ลบวัตถุที่ตาย
             for i=#hitboxObjects,1,-1 do
                 if not hitboxObjects[i] or not hitboxObjects[i].Parent then
-                    pcall(function() hitboxObjects[i]:Destroy() end)
-                    table.remove(hitboxObjects, i)
+                    pcall(function() hitboxObjects[i]:Destroy() end); table.remove(hitboxObjects, i)
                 end
             end
-            
-            -- เพิ่มผู้เล่นใหม่
             for _, player in pairs(game:GetService("Players"):GetPlayers()) do
-                if player ~= p then
+                if player~=p and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
                     local otherChar=player.Character
-                    if otherChar and otherChar:FindFirstChild("HumanoidRootPart") then
-                        local hasBox=false
-                        local hasSphere=false
-                        local hasHighlight=false
-                        for _, obj in pairs(hitboxObjects) do
-                            if obj and obj.Adornee then
-                                if obj:IsA("SelectionBox") and obj.Adornee==otherChar.HumanoidRootPart then
-                                    hasBox=true
-                                elseif obj:IsA("SelectionSphere") and obj.Adornee==otherChar.HumanoidRootPart then
-                                    hasSphere=true
-                                elseif obj:IsA("Highlight") and obj.Adornee==otherChar then
-                                    hasHighlight=true
-                                end
-                            end
+                    local hasBox,hasSphere,hasHighlight=false,false,false
+                    for _, obj in pairs(hitboxObjects) do
+                        if obj and obj.Adornee then
+                            if obj:IsA("SelectionBox") and obj.Adornee==otherChar.HumanoidRootPart then hasBox=true
+                            elseif obj:IsA("SelectionSphere") and obj.Adornee==otherChar.HumanoidRootPart then hasSphere=true
+                            elseif obj:IsA("Highlight") and obj.Adornee==otherChar then hasHighlight=true end
                         end
-                        if not hasBox then
-                            local box=Instance.new("SelectionBox")
-                            box.Adornee=otherChar.HumanoidRootPart
-                            box.Color3=Color3.fromRGB(255,0,0)
-                            box.Transparency=0.2
-                            box.LineThickness=0.3
-                            box.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                            box.Parent=otherChar.HumanoidRootPart
-                            table.insert(hitboxObjects, box)
-                        end
-                        if not hasSphere then
-                            local sphere=Instance.new("SelectionSphere")
-                            sphere.Adornee=otherChar.HumanoidRootPart
-                            sphere.Color3=Color3.fromRGB(0,200,255)
-                            sphere.Transparency=0.4
-                            sphere.Size=hitboxSize
-                            sphere.Parent=otherChar.HumanoidRootPart
-                            table.insert(hitboxObjects, sphere)
-                        end
-                        if not hasHighlight then
-                            local highlight=Instance.new("Highlight")
-                            highlight.Adornee=otherChar
-                            highlight.FillColor=Color3.fromRGB(255,50,50)
-                            highlight.FillTransparency=0.3
-                            highlight.OutlineColor=Color3.fromRGB(255,255,255)
-                            highlight.OutlineTransparency=0.5
-                            highlight.Parent=otherChar
-                            table.insert(hitboxObjects, highlight)
-                        end
+                    end
+                    if not hasBox then
+                        local box=Instance.new("SelectionBox"); box.Adornee=otherChar.HumanoidRootPart; box.Color3=Color3.fromRGB(255,0,0); box.Transparency=0.2; box.LineThickness=0.3; box.Size=Vector3.new(hitboxSize,hitboxSize,hitboxSize); box.Parent=otherChar.HumanoidRootPart; table.insert(hitboxObjects, box)
+                    end
+                    if not hasSphere then
+                        local sphere=Instance.new("SelectionSphere"); sphere.Adornee=otherChar.HumanoidRootPart; sphere.Color3=Color3.fromRGB(0,200,255); sphere.Transparency=0.4; sphere.Size=hitboxSize; sphere.Parent=otherChar.HumanoidRootPart; table.insert(hitboxObjects, sphere)
+                    end
+                    if not hasHighlight then
+                        local highlight=Instance.new("Highlight"); highlight.Adornee=otherChar; highlight.FillColor=Color3.fromRGB(255,50,50); highlight.FillTransparency=0.3; highlight.OutlineColor=Color3.fromRGB(255,255,255); highlight.OutlineTransparency=0.5; highlight.Parent=otherChar; table.insert(hitboxObjects, highlight)
                     end
                 end
             end
-            
-            -- อัปเดตขนาด Hitbox
             for _, obj in pairs(hitboxObjects) do
                 if obj then
-                    if obj:IsA("SelectionBox") then
-                        obj.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                    elseif obj:IsA("SelectionSphere") then
-                        obj.Size=hitboxSize
-                    end
+                    if obj:IsA("SelectionBox") then obj.Size=Vector3.new(hitboxSize,hitboxSize,hitboxSize)
+                    elseif obj:IsA("SelectionSphere") then obj.Size=hitboxSize end
                 end
             end
         end)
     else
-        hitboxStatus.Text="🎯ปิด"
-        hitboxStatus.TextColor3=Color3.fromRGB(200,200,200)
-        hitboxStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-        showHitboxBtn.Text="🎯 Show Hitbox"
-        showHitboxBtn.BackgroundColor3=Color3.fromRGB(100,100,255)
-        
-        if hitboxConn then
-            hitboxConn:Disconnect()
-            hitboxConn=nil
-        end
-        for _, obj in pairs(hitboxObjects) do
-            if obj then pcall(function() obj:Destroy() end) end
-        end
+        statusRefs[11].Text="🎯ปิด"; statusRefs[11].TextColor3=Color3.fromRGB(200,200,200); statusRefs[11].BackgroundColor3=Color3.fromRGB(8,15,40)
+        showHitboxBtn.Text="🎯 Show Hitbox"; showHitboxBtn.BackgroundColor3=Color3.fromRGB(100,100,255)
+        if hitboxConn then hitboxConn:Disconnect(); hitboxConn=nil end
+        for _, obj in pairs(hitboxObjects) do if obj then pcall(function() obj:Destroy() end) end end
         hitboxObjects={}
     end
 end
-showHitboxBtn.MouseButton1Click:Connect(toggleShowHitbox)
 
--- God Fling
-local function startFling()
-    if fling then return end
-    fling=true
-    flingStatus.Text="🌀เปิด"
-    flingStatus.TextColor3=Color3.fromRGB(255,100,200)
-    flingStatus.BackgroundColor3=Color3.fromRGB(150,0,100)
-    flingBtn.Text="🌀 ปิด Fling"
-    flingBtn.BackgroundColor3=Color3.fromRGB(220,50,50)
-    
-    local angle=0
-    local rotSpeed=0.5 + (flingSpeed/50000)
-    
-    flingThread=game:GetService("RunService").Heartbeat:Connect(function()
-        if not fling or not root then return end
-        angle=angle+rotSpeed
-        local rot = CFrame.Angles(0, angle, 0)
-        root.CFrame = CFrame.new(root.Position) * rot
-        
-        for _, player in pairs(game:GetService("Players"):GetPlayers()) do
-            if player ~= p then
-                local otherChar = player.Character
-                if otherChar and otherChar:FindFirstChild("HumanoidRootPart") then
-                    local otherRoot = otherChar.HumanoidRootPart
-                    local dist = (root.Position - otherRoot.Position).Magnitude
-                    if dist < hitboxSize then
-                        local dir = (otherRoot.Position - root.Position).Unit
-                        otherRoot.Velocity = dir * flingSpeed * 3 + Vector3.new(0, flingSpeed*2, 0)
-                        task.wait(0.01)
-                        if otherRoot then
-                            otherRoot.Velocity = dir * flingSpeed * 6 + Vector3.new(0, flingSpeed*3, 0)
-                        end
-                        task.wait(0.01)
-                        if otherRoot then
-                            otherRoot.Velocity = dir * flingSpeed * 10 + Vector3.new(0, flingSpeed*5, 0)
-                        end
-                    end
-                end
-            end
-        end
+-- ======== แมปปุ่ม ========
+btnRefs[1].MouseButton1Click:Connect(toggleFly)
+btnRefs[2].MouseButton1Click:Connect(toggleGod)
+btnRefs[3].MouseButton1Click:Connect(toggleFling)
+btnRefs[4].MouseButton1Click:Connect(toggleXray)
+btnRefs[5].MouseButton1Click:Connect(toggleRoleView)
+btnRefs[6].MouseButton1Click:Connect(toggleFarm)
+btnRefs[7].MouseButton1Click:Connect(toggleKill)
+btnRefs[8].MouseButton1Click:Connect(toggleNoClip)
+btnRefs[9].MouseButton1Click:Connect(showTargetSelector)
+btnRefs[10].MouseButton1Click:Connect(toggleSpinLaunch)
+btnRefs[11].MouseButton1Click:Connect(killTarget)
+showHitboxBtn.MouseButton1Click:Connect(toggleHitbox)
+
+-- ======== ระบบปรับค่า (Slider) ========
+local function createSlider(parent, labelText, posY, minVal, maxVal, step, initial, callback)
+    local frame=Instance.new("Frame")
+    frame.Size=UDim2.new(0.85,0,0,24)
+    frame.Position=UDim2.new(0.075,0,posY,0)
+    frame.BackgroundColor3=Color3.fromRGB(8,15,40)
+    frame.BackgroundTransparency=0
+    frame.BorderSizePixel=2
+    frame.BorderColor3=Color3.fromRGB(0,150,255)
+    frame.Parent=parent
+    Instance.new("UICorner").Parent=frame
+
+    local label=Instance.new("TextLabel")
+    label.Size=UDim2.new(0.35,0,1,0)
+    label.Position=UDim2.new(0.05,0,0,0)
+    label.BackgroundTransparency=1
+    label.Text=labelText
+    label.TextColor3=Color3.fromRGB(0,200,255)
+    label.TextSize=9
+    label.Font=Enum.Font.GothamBold
+    label.TextXAlignment=Enum.TextXAlignment.Left
+    label.Parent=frame
+
+    local num=Instance.new("TextLabel")
+    num.Size=UDim2.new(0.2,0,1,0)
+    num.Position=UDim2.new(0.4,0,0,0)
+    num.BackgroundTransparency=1
+    num.Text=tostring(initial)
+    num.TextColor3=Color3.fromRGB(255,255,255)
+    num.TextSize=12
+    num.Font=Enum.Font.GothamBold
+    num.TextXAlignment=Enum.TextXAlignment.Center
+    num.Parent=frame
+
+    local minus=Instance.new("TextButton")
+    minus.Size=UDim2.new(0.08,0,0.7,0)
+    minus.Position=UDim2.new(0.7,0,0.15,0)
+    minus.BackgroundColor3=Color3.fromRGB(220,50,50)
+    minus.BackgroundTransparency=0
+    minus.Text="−"
+    minus.TextColor3=Color3.fromRGB(255,255,255)
+    minus.TextSize=14
+    minus.Font=Enum.Font.GothamBold
+    minus.Parent=frame
+    Instance.new("UICorner").Parent=minus
+
+    local plus=Instance.new("TextButton")
+    plus.Size=UDim2.new(0.08,0,0.7,0)
+    plus.Position=UDim2.new(0.82,0,0.15,0)
+    plus.BackgroundColor3=Color3.fromRGB(50,220,50)
+    plus.BackgroundTransparency=0
+    plus.Text="+"
+    plus.TextColor3=Color3.fromRGB(255,255,255)
+    plus.TextSize=14
+    plus.Font=Enum.Font.GothamBold
+    plus.Parent=frame
+    Instance.new("UICorner").Parent=plus
+
+    local maxBtn=Instance.new("TextButton")
+    maxBtn.Size=UDim2.new(0.15,0,0.7,0)
+    maxBtn.Position=UDim2.new(0.92,0,0.15,0)
+    maxBtn.BackgroundColor3=Color3.fromRGB(255,200,50)
+    maxBtn.BackgroundTransparency=0
+    maxBtn.Text="MAX"
+    maxBtn.TextColor3=Color3.fromRGB(0,0,0)
+    maxBtn.TextSize=9
+    maxBtn.Font=Enum.Font.GothamBold
+    maxBtn.Parent=frame
+    Instance.new("UICorner").Parent=maxBtn
+
+    local function update(val)
+        num.Text=tostring(val)
+        callback(val)
+    end
+    minus.MouseButton1Click:Connect(function()
+        local val=math.max(minVal, initial-step)
+        initial=val
+        update(val)
     end)
+    plus.MouseButton1Click:Connect(function()
+        local val=math.min(maxVal, initial+step)
+        initial=val
+        update(val)
+    end)
+    maxBtn.MouseButton1Click:Connect(function()
+        initial=maxVal
+        update(maxVal)
+    end)
+    return frame, num
 end
 
-local function stopFling()
-    if not fling then return end
-    fling=false
-    flingStatus.Text="🌀ปิด"
-    flingStatus.TextColor3=Color3.fromRGB(200,200,200)
-    flingStatus.BackgroundColor3=Color3.fromRGB(8,15,40)
-    flingBtn.Text="🌀 God Fling"
-    flingBtn.BackgroundColor3=Color3.fromRGB(255,50,150)
-    if flingThread then flingThread:Disconnect() flingThread=nil end
-    root.CFrame = CFrame.new(root.Position)
-end
-
-flingBtn.MouseButton1Click:Connect(function()
-    if fling then stopFling() else startFling() end
-end)
-
--- ปรับความเร็วบิน
-minusBtn.MouseButton1Click:Connect(function() speed=math.max(10,speed-5) speedNum.Text=speed end)
-plusBtn.MouseButton1Click:Connect(function() speed=math.min(200,speed+5) speedNum.Text=speed end)
-
--- ปรับความเร็ว Fling
-flingMinusBtn.MouseButton1Click:Connect(function() 
-    flingSpeed=math.max(1000,flingSpeed-1000) 
-    flingSpeedNum.Text=flingSpeed
+local speedFrame, speedNum=createSlider(content, "⚡ ความเร็วบิน", 0.70, 10, 200, 5, 50, function(val) speed=val end)
+local flingFrame, flingNum=createSlider(content, "🌀 ความเร็ว Fling", 0.77, 1000, 100000, 1000, 5000, function(val) 
+    flingSpeed=val
     if fling then
-        stopFling()
-        startFling()
+        toggleFling()
+        toggleFling()
     end
 end)
-flingPlusBtn.MouseButton1Click:Connect(function() 
-    flingSpeed=math.min(100000,flingSpeed+1000) 
-    flingSpeedNum.Text=flingSpeed
-    if fling then
-        stopFling()
-        startFling()
-    end
-end)
-
--- ปรับ Hitbox
-hitboxMinusBtn.MouseButton1Click:Connect(function() 
-    hitboxSize=math.max(5,hitboxSize-5) 
-    hitboxNum.Text=hitboxSize
+local hitboxFrame, hitboxNum=createSlider(content, "🎯 ขยาย Hitbox", 0.84, 5, 500, 5, 10, function(val) 
+    hitboxSize=val
     if showHitbox then
         for _, obj in pairs(hitboxObjects) do
             if obj then
-                if obj:IsA("SelectionBox") then
-                    obj.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                elseif obj:IsA("SelectionSphere") then
-                    obj.Size=hitboxSize
-                end
+                if obj:IsA("SelectionBox") then obj.Size=Vector3.new(hitboxSize,hitboxSize,hitboxSize)
+                elseif obj:IsA("SelectionSphere") then obj.Size=hitboxSize end
             end
         end
     end
 end)
-hitboxPlusBtn.MouseButton1Click:Connect(function() 
-    hitboxSize=math.min(500,hitboxSize+5) 
-    hitboxNum.Text=hitboxSize
-    if showHitbox then
-        for _, obj in pairs(hitboxObjects) do
-            if obj then
-                if obj:IsA("SelectionBox") then
-                    obj.Size=Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                elseif obj:IsA("SelectionSphere") then
-                    obj.Size=hitboxSize
-                end
-            end
-        end
-    end
-end)
+flingFrame.BorderColor3=Color3.fromRGB(255,50,150)
+flingFrame.BackgroundColor3=Color3.fromRGB(8,15,40)
+hitboxFrame.BorderColor3=Color3.fromRGB(255,255,50)
+hitboxFrame.BackgroundColor3=Color3.fromRGB(8,15,40)
 
-game:GetService("RunService").RenderStepped:Connect(function()
-    if not flying or not bv or not root then return end
-    local dir=Vector3.new(0,0,0)
-    if keys[Enum.KeyCode.W] then dir=dir+Vector3.new(0,0,-1) end
-    if keys[Enum.KeyCode.S] then dir=dir+Vector3.new(0,0,1) end
-    if keys[Enum.KeyCode.A] then dir=dir+Vector3.new(-1,0,0) end
-    if keys[Enum.KeyCode.D] then dir=dir+Vector3.new(1,0,0) end
-    if keys[Enum.KeyCode.Space] then dir=dir+Vector3.new(0,1,0) end
-    if keys[Enum.KeyCode.LeftShift] then dir=dir+Vector3.new(0,-1,0) end
-    if dir~=Vector3.new(0,0,0) then bv.Velocity=(root.CFrame:VectorToWorldSpace(dir.Unit)*speed) else bv.Velocity=Vector3.new(0,0,0) end
-end)
-
-game:GetService("UserInputService").InputBegan:Connect(function(i,g) if not g then keys[i.KeyCode]=true end end)
-game:GetService("UserInputService").InputEnded:Connect(function(i,g) if not g then keys[i.KeyCode]=nil end end)
-
-game:GetService("RunService").RenderStepped:Connect(function()
-    if flying and bg and root then
-        local cam=workspace.CurrentCamera
-        if cam then bg.CFrame=CFrame.new(root.Position, root.Position + cam.CFrame.LookVector) end
-    end
-end)
-
-p.CharacterAdded:Connect(function(newChar)
-    char=newChar; root=char:WaitForChild("HumanoidRootPart"); hum=char:WaitForChild("Humanoid")
-    if flying then stopFly() end
-    if god then toggleGod() end
-    if fling then stopFling() end
-    if xray then toggleXray() end
-    if showHitbox then toggleShowHitbox() end
-end)
-
-local function hover(b,c1,c2) 
-    b.MouseEnter:Connect(function() b.BackgroundColor3=c2 end) 
-    b.MouseLeave:Connect(function() b.BackgroundColor3=c1 end) 
+-- ======== ย่อ/ขยาย ========
+local function toggleMin()
+    content.Visible=not content.Visible
+    m.Size=content.Visible and UDim2.new(0,460,0,700) or UDim2.new(0,460,0,80)
+    minBtn.Text=content.Visible and "−" or "+"
 end
-hover(btn,Color3.fromRGB(0,120,255),Color3.fromRGB(0,170,255))
-hover(godBtn,Color3.fromRGB(0,200,255),Color3.fromRGB(0,230,255))
-hover(flingBtn,Color3.fromRGB(255,50,150),Color3.fromRGB(255,80,200))
-hover(xrayBtn,Color3.fromRGB(0,255,100),Color3.fromRGB(100,255,150))
-hover(showHitboxBtn,Color3.fromRGB(100,100,255),Color3.fromRGB(150,150,255))
-hover(minusBtn,Color3.fromRGB(220,50,50),Color3.fromRGB(255,80,80))
-hover(plusBtn,Color3.fromRGB(50,220,50),Color3.fromRGB(80,255,80))
-hover(flingMinusBtn,Color3.fromRGB(220,50,50),Color3.fromRGB(255,80,80))
-hover(flingPlusBtn,Color3.fromRGB(50,220,50),Color3.fromRGB(80,255,80))
-hover(hitboxMinusBtn,Color3.fromRGB(220,50,50),Color3.fromRGB(255,80,80))
-hover(hitboxPlusBtn,Color3.fromRGB(50,220,50),Color3.fromRGB(80,255,80))
-hover(maxBtn,Color3.fromRGB(255,200,50),Color3.fromRGB(255,230,100))
-hover(hitboxMaxBtn,Color3.fromRGB(255,200,50),Color3.fromRGB(255,230,100))
-hover(c,Color3.fromRGB(220,50,50),Color3.fromRGB(255,80,80))
-hover(minBtn,Color3.fromRGB(0,80,200),Color3.fromRGB(0,130,230))
-hover(unlockBtn,Color3.fromRGB(0,120,255),Color3.fromRGB(0,170,255))
+minBtn.MouseButton1Click:Connect(toggleMin)
 
+-- ======== ลากจอ ========
 local drag=false; local di,ds,sp
 m.InputBegan:Connect(function(inp)
     if inp.UserInputType==Enum.UserInputType.MouseButton1 then
@@ -1174,3 +1092,45 @@ game:GetService("UserInputService").InputChanged:Connect(function(inp)
         lock.Position=UDim2.new(lsp.X.Scale,lsp.X.Offset+delta.X,lsp.Y.Scale,lsp.Y.Offset+delta.Y)
     end
 end)
+
+-- ======== ควบคุมการบิน ========
+game:GetService("UserInputService").InputBegan:Connect(function(i,g) if not g then keys[i.KeyCode]=true end end)
+game:GetService("UserInputService").InputEnded:Connect(function(i,g) if not g then keys[i.KeyCode]=nil end end)
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    if not flying or not bv or not root then return end
+    local dir=Vector3.new(0,0,0)
+    if keys[Enum.KeyCode.W] then dir=dir+Vector3.new(0,0,-1) end
+    if keys[Enum.KeyCode.S] then dir=dir+Vector3.new(0,0,1) end
+    if keys[Enum.KeyCode.A] then dir=dir+Vector3.new(-1,0,0) end
+    if keys[Enum.KeyCode.D] then dir=dir+Vector3.new(1,0,0) end
+    if keys[Enum.KeyCode.Space] then dir=dir+Vector3.new(0,1,0) end
+    if keys[Enum.KeyCode.LeftShift] then dir=dir+Vector3.new(0,-1,0) end
+    if dir~=Vector3.new(0,0,0) then bv.Velocity=(root.CFrame:VectorToWorldSpace(dir.Unit)*speed) else bv.Velocity=Vector3.new(0,0,0) end
+end)
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    if flying and bg and root then
+        local cam=workspace.CurrentCamera
+        if cam then bg.CFrame=CFrame.new(root.Position, root.Position + cam.CFrame.LookVector) end
+    end
+end)
+
+p:SetAttribute("ShiftLock",true)
+
+-- ======== รีเซ็ตเมื่อเกิดใหม่ ========
+p.CharacterAdded:Connect(function(newChar)
+    char=newChar; root=char:WaitForChild("HumanoidRootPart"); hum=char:WaitForChild("Humanoid")
+    if flying then toggleFly() end
+    if god then toggleGod() end
+    if fling then toggleFling() end
+    if xray then toggleXray() end
+    if viewRole then toggleRoleView() end
+    if farming then toggleFarm() end
+    if autoKill then toggleKill() end
+    if noclip then toggleNoClip() end
+    if showHitbox then toggleHitbox() end
+    if spinLaunch then toggleSpinLaunch() end
+end)
+
+print("💠 NICKY FLY V32 พร้อมใช้งาน! (แก้ดูอาชีพให้แม่นยำขึ้น)")
